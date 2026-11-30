@@ -30,6 +30,8 @@ public class SchemaRenderer extends BaseSchemaRenderer {
     @Setter
     protected Consumer<SchemaRenderer> afterRender;
     @Setter
+    protected Consumer<PoseStack> renderAdditional;
+    @Setter
     protected BiConsumer<Camera, ISchema> cameraFunc;
     @Setter
     protected Supplier<BlockHighlight> highlight;
@@ -81,6 +83,13 @@ public class SchemaRenderer extends BaseSchemaRenderer {
     protected void onSuccessfulRayTrace(PoseStack poseStack, @NotNull BlockHitResult result) {
         if (this.highlight != null) {
             this.highlight.get().renderHighlight(poseStack, result, camera().pos());
+        }
+    }
+
+    @Override
+    protected void drawAdditional(PoseStack poseStack) {
+        if (this.renderAdditional != null) {
+            this.renderAdditional.accept(poseStack);
         }
     }
 

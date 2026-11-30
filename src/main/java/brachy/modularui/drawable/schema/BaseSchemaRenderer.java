@@ -34,6 +34,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -44,6 +45,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.client.model.data.ModelData;
 
@@ -230,8 +233,8 @@ public class BaseSchemaRenderer implements IDrawable {
         this.viewport.calculateOpenGLViewportFromRectangle(vx, vy, vw, vh);
         this.viewport.applyViewport();
 
-        onSetupCamera();
         setupCamera(width, height);
+        onSetupCamera();
         renderWorld(context.getGraphics().bufferSource(), context.getRenderPartialTicks());
 
         if (doRayTrace() || captureDebugInfo()) {
@@ -248,6 +251,8 @@ public class BaseSchemaRenderer implements IDrawable {
             }
             this.lastRayTrace = result;
         }
+
+        drawAdditional(createWorldRenderPose());
 
         resetCamera();
         context.graphicsPose().popPose();
@@ -536,6 +541,8 @@ public class BaseSchemaRenderer implements IDrawable {
             modelViewStack.translate(0.0f, 0.0f, -2000.0f);
         }
         MatrixUtils.lookAt(modelViewStack, this.camera.pos(), this.camera.lookAt());
+        modelViewStack.translate(camera.pos().x, camera.pos().y, camera.pos().z);
+
         RenderSystem.applyModelViewMatrix();
 
         rebuildProjection(); // rebuild projection matrix
@@ -607,9 +614,9 @@ public class BaseSchemaRenderer implements IDrawable {
             to = exit.get();
         }
 
-        ClipContext context = new ClipContext(from, to,
+        FilteredClipContext context = new FilteredClipContext(from, to,
                 ClipContext.Block.OUTLINE,
-                ClipContext.Fluid.ANY, null);
+                ClipContext.Fluid.ANY);
         return this.renderLevel.clip(context);
     }
 
@@ -648,15 +655,56 @@ public class BaseSchemaRenderer implements IDrawable {
         RenderSystem.getProjectionMatrix().mul(this.projection, this.projection);
     }
 
+    /**
+     * Called after the camera has been setup, before the world is rendered
+     */
     @ApiStatus.OverrideOnly
     protected void onSetupCamera() {}
 
+    /**
+     * Called after the chunk renderer successfully compiles a chunk batch.
+     */
     @ApiStatus.OverrideOnly
     protected void onRendered() {}
 
+    /**
+     * Called to draw additional objects into the world, after all other world contents have been drawn.
+     * 
+     * @param poseStack World render pose stack
+     */
+    @ApiStatus.OverrideOnly
+    protected void drawAdditional(PoseStack poseStack) {}
+
+    /**
+     * Called to validate if a raytrace should consider the given position and block/fluid state as a valid
+     * intersection.
+     * 
+     * @param pos        The block pos.
+     * @param blockState The {@link BlockState}.
+     * @param fluidState The {@link FluidState}, if present.
+     * @return If the ray should intersect with this position (provided the ray actually intersects with a collision
+     *         shape).
+     */
+    @ApiStatus.OverrideOnly
+    protected boolean validateRayIntersection(BlockPos pos, BlockState blockState, @Nullable FluidState fluidState) {
+        for (Map.Entry<BlockPos, BlockState> blocks : schema) {
+            if (blocks.getKey().equals(pos)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Called when a raytrace is successful.
+     * 
+     * @param poseStack World render pose stack.
+     * @param result    The raytrace result.
+     */
     @ApiStatus.OverrideOnly
     protected void onSuccessfulRayTrace(PoseStack poseStack, @NotNull BlockHitResult result) {}
 
+    /**
+     * Called when the last raytrace was not successful.
+     */
     @ApiStatus.OverrideOnly
     protected void onRayTraceFailed() {}
 
@@ -902,6 +950,24 @@ public class BaseSchemaRenderer implements IDrawable {
         public RenderCompileResults withStatus(CompileStatus status) {
             this.status = status;
             return this;
+        }
+    }
+
+    private class FilteredClipContext extends ClipContext {
+
+        public FilteredClipContext(Vec3 from, Vec3 to, ClipContext.Block block, ClipContext.Fluid fluid) {
+            super(from, to, block, fluid, null);
+        }
+
+        @Override
+        public VoxelShape getBlockShape(BlockState state, BlockGetter getter, BlockPos pos) {
+            return validateRayIntersection(pos, state, null) ? super.getBlockShape(state, getter, pos) : Shapes.empty();
+        }
+
+        @Override
+        public VoxelShape getFluidShape(FluidState fluid, BlockGetter getter, BlockPos pos) {
+            return validateRayIntersection(pos, getter.getBlockState(pos), fluid) ?
+                    super.getFluidShape(fluid, getter, pos) : Shapes.empty();
         }
     }
 }
