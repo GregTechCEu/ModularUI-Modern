@@ -203,7 +203,7 @@ public class SchemaLevel extends Level implements ISchema {
 
     @Override
     public boolean containsPos(BlockPos pos) {
-        return getBlockState(pos) != Blocks.VOID_AIR.defaultBlockState();
+        return !getBlockState(pos).is(Blocks.VOID_AIR);
     }
 
     @Override

@@ -115,7 +115,8 @@ public class SchemaRenderer extends BaseSchemaRenderer {
 
         return isometric == that.isometric && rayTracing == that.rayTracing && Objects.equals(scale, that.scale) &&
                 Objects.equals(disableBER, that.disableBER) && Objects.equals(afterCompile, that.afterCompile) &&
-                Objects.equals(cameraFunc, that.cameraFunc) && Objects.equals(highlight, that.highlight);
+                Objects.equals(cameraFunc, that.cameraFunc) && Objects.equals(highlight, that.highlight) &&
+                Objects.equals(renderAdditional, that.renderAdditional);
     }
 
     @Override

@@ -119,7 +119,7 @@ public class ArraySchema implements ISchema {
         if (y >= blocks[x].length) return false;
         if (z >= blocks[x][y].length) return false;
 
-        return true;
+        return blocks[x][y][z] != null;
     }
 
     @NotNull

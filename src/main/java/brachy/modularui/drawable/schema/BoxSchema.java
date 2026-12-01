@@ -4,7 +4,7 @@ import brachy.modularui.utils.BlockPosUtil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import lombok.Getter;
 import org.joml.Vector3f;
@@ -21,15 +21,15 @@ public class BoxSchema extends PosListSchema {
     @Getter
     private final BlockPos min, max;
     private final Vector3f center;
-    private final AABB aabb;
+    private final BoundingBox bounds;
 
     public BoxSchema(Level level, BlockPos min, BlockPos max) {
-        super(level, BlockPosUtil.getAllInside(min, max, true));
+        super(level, BlockPos.betweenClosed(min, max));
         this.level = level;
         this.min = BlockPosUtil.getMin(min, max);
         this.max = BlockPosUtil.getMax(min, max);
-        this.center = BlockPosUtil.getCenterF(min, max);
-        this.aabb = new AABB(min, max);
+        this.center = BlockPosUtil.getCenterF(min, max.offset(1, 1, 1));
+        this.bounds = BoundingBox.fromCorners(min, max);
     }
 
     @Override
@@ -44,7 +44,7 @@ public class BoxSchema extends PosListSchema {
 
     @Override
     public boolean containsPos(BlockPos pos) {
-        return aabb.contains(pos.getCenter());
+        return bounds.isInside(pos);
     }
 
     @Override
