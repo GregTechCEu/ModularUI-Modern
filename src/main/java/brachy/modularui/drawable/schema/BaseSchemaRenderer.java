@@ -190,7 +190,7 @@ public class BaseSchemaRenderer implements IDrawable {
                             this.compiledRenderResult.set(result);
                         }
                         this.compileStatus.set(status);
-                        onRendered();
+                        onCompiled();
                     }
                 });
     }
@@ -233,8 +233,8 @@ public class BaseSchemaRenderer implements IDrawable {
         this.viewport.calculateOpenGLViewportFromRectangle(vx, vy, vw, vh);
         this.viewport.applyViewport();
 
+        onCameraSetup();
         setupCamera(width, height);
-        onSetupCamera();
         renderWorld(context.getGraphics().bufferSource(), context.getRenderPartialTicks());
 
         if (doRayTrace() || captureDebugInfo()) {
@@ -656,19 +656,19 @@ public class BaseSchemaRenderer implements IDrawable {
     }
 
     /**
-     * Called after the camera has been setup, before the world is rendered
+     * Called before camera setup. Do any modifications to camera location, target, etc. here
      */
     @ApiStatus.OverrideOnly
-    protected void onSetupCamera() {}
+    protected void onCameraSetup() {}
 
     /**
      * Called after the chunk renderer successfully compiles a chunk batch.
      */
     @ApiStatus.OverrideOnly
-    protected void onRendered() {}
+    protected void onCompiled() {}
 
     /**
-     * Called to draw additional objects into the world, after all other world contents have been drawn.
+     * Called to draw additional objects into the world after all other world contents have been drawn.
      * 
      * @param poseStack World render pose stack
      */
@@ -687,10 +687,7 @@ public class BaseSchemaRenderer implements IDrawable {
      */
     @ApiStatus.OverrideOnly
     protected boolean validateRayIntersection(BlockPos pos, BlockState blockState, @Nullable FluidState fluidState) {
-        for (Map.Entry<BlockPos, BlockState> blocks : schema) {
-            if (blocks.getKey().equals(pos)) return true;
-        }
-        return false;
+        return schema.containsPos(pos);
     }
 
     /**
@@ -703,7 +700,7 @@ public class BaseSchemaRenderer implements IDrawable {
     protected void onSuccessfulRayTrace(PoseStack poseStack, @NotNull BlockHitResult result) {}
 
     /**
-     * Called when the last raytrace was not successful.
+     * Called when a raytrace was unsuccessful.
      */
     @ApiStatus.OverrideOnly
     protected void onRayTraceFailed() {}
@@ -961,7 +958,8 @@ public class BaseSchemaRenderer implements IDrawable {
 
         @Override
         public VoxelShape getBlockShape(BlockState state, BlockGetter getter, BlockPos pos) {
-            return validateRayIntersection(pos, state, null) ? super.getBlockShape(state, getter, pos) : Shapes.empty();
+            return validateRayIntersection(pos, state, getter.getFluidState(pos)) ?
+                    super.getBlockShape(state, getter, pos) : Shapes.empty();
         }
 
         @Override

@@ -28,7 +28,7 @@ public class SchemaRenderer extends BaseSchemaRenderer {
     @Setter
     protected BooleanSupplier disableBER;
     @Setter
-    protected Consumer<SchemaRenderer> afterRender;
+    protected Consumer<SchemaRenderer> afterCompile;
     @Setter
     protected Consumer<PoseStack> renderAdditional;
     @Setter
@@ -63,7 +63,7 @@ public class SchemaRenderer extends BaseSchemaRenderer {
     }
 
     @Override
-    protected void onSetupCamera() {
+    protected void onCameraSetup() {
         if (this.scale != null) {
             camera().scaleDistanceKeepLookAt((float) this.scale.getAsDouble());
         }
@@ -73,9 +73,9 @@ public class SchemaRenderer extends BaseSchemaRenderer {
     }
 
     @Override
-    protected void onRendered() {
-        if (this.afterRender != null) {
-            this.afterRender.accept(this);
+    protected void onCompiled() {
+        if (this.afterCompile != null) {
+            this.afterCompile.accept(this);
         }
     }
 
@@ -114,7 +114,7 @@ public class SchemaRenderer extends BaseSchemaRenderer {
         if (!super.equals(o)) return false;
 
         return isometric == that.isometric && rayTracing == that.rayTracing && Objects.equals(scale, that.scale) &&
-                Objects.equals(disableBER, that.disableBER) && Objects.equals(afterRender, that.afterRender) &&
+                Objects.equals(disableBER, that.disableBER) && Objects.equals(afterCompile, that.afterCompile) &&
                 Objects.equals(cameraFunc, that.cameraFunc) && Objects.equals(highlight, that.highlight);
     }
 
@@ -123,7 +123,7 @@ public class SchemaRenderer extends BaseSchemaRenderer {
         int result = super.hashCode();
         result = 31 * result + Objects.hashCode(scale);
         result = 31 * result + Objects.hashCode(disableBER);
-        result = 31 * result + Objects.hashCode(afterRender);
+        result = 31 * result + Objects.hashCode(afterCompile);
         result = 31 * result + Objects.hashCode(cameraFunc);
         result = 31 * result + Objects.hashCode(highlight);
         result = 31 * result + Boolean.hashCode(isometric);
