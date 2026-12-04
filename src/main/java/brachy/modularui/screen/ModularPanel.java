@@ -824,7 +824,8 @@ public class ModularPanel<W extends ModularPanel<W>> extends ParentWidget<W> imp
 
     public ITheme getTheme() {
         if (this.theme == null) {
-            this.theme = IThemeApi.get().getThemeForScreen(this, getThemeOverride() == null ? null : getThemeOverride().getId());
+            this.theme = IThemeApi.get().getThemeForScreen(this,
+                    getThemeOverride() == null ? null : getThemeOverride().getId());
         }
         return this.theme;
     }
