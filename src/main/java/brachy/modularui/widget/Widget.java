@@ -475,7 +475,7 @@ public class Widget<W extends Widget<W>> extends AbstractWidget implements IPosi
      * @return this
      */
     public W widgetThemeKey(String s) {
-        if (!ModularUI.isClientSide()) return getThis();
+        if (!ModularUI.isClientThread()) return getThis();
 
         WidgetThemeKey<?> widgetThemeKey = WidgetThemeKey.getFromFullName(s);
         if (widgetThemeKey == null) {
@@ -517,7 +517,7 @@ public class Widget<W extends Widget<W>> extends AbstractWidget implements IPosi
      * @return this
      */
     public W themeOverride(String theme) {
-        if (!ModularUI.isClientSide()) return getThis();
+        if (!ModularUI.isClientThread()) return getThis();
 
         if (!IThemeApi.get().hasTheme(theme)) {
             throw new IllegalArgumentException("No theme with id '" + theme + "' exists.");
