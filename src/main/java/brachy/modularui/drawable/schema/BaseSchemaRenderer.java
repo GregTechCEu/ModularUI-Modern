@@ -45,10 +45,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.model.data.ModelData;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.Lighting;
@@ -904,7 +905,7 @@ public class BaseSchemaRenderer implements IDrawable {
     private class FilteredClipContext extends ClipContext {
 
         public FilteredClipContext(Vec3 from, Vec3 to, ClipContext.Block block, ClipContext.Fluid fluid) {
-            super(from, to, block, fluid, null);
+            super(from, to, block, fluid, CollisionContext.empty());
         }
 
         @Override

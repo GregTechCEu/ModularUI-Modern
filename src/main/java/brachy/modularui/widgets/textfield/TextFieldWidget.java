@@ -149,7 +149,7 @@ public class TextFieldWidget extends BaseTextFieldWidget<TextFieldWidget> {
         if (this.handler.getText().isEmpty()) {
             this.handler.setLine(0, this.validator.apply(""));
         } else if (this.handler.getText().size() == 1) {
-            this.handler.setLine(0, this.validator.apply(this.handler.getText().get(0)));
+            this.handler.setLine(0, this.validator.apply(this.handler.getText().getFirst()));
             markTooltipDirty();
         } else {
             throw new IllegalStateException("TextFieldWidget can only have one line!");
