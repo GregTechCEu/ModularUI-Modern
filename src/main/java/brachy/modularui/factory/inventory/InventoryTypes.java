@@ -28,8 +28,10 @@ public final class InventoryTypes {
 
     @SubscribeEvent
     public static void onKeyInput(InputEvent.Key event) {
+        Player player = MCHelper.getPlayer();
+        if (player == null) return;
         if (event.getAction() == InputConstants.PRESS && event.getKey() == InputConstants.KEY_NUMPAD2) {
-            InventoryTypes.visitAll(MCHelper.getPlayer(), (type, context, index, stackInSlot) -> {
+            InventoryTypes.visitAll(player, (type, context, index, stackInSlot) -> {
                 if (!stackInSlot.isEmpty() && stackInSlot.getItem() instanceof TestItem) {
                     UIFactories.playerInventory().openClient(type, context, index);
                     return true;
