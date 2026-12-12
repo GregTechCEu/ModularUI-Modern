@@ -205,8 +205,24 @@ public interface GuiTextures {
 
     UITexture ANIMATED_TEXTURE_TEST = UITexture.fullImage(ModularUI.id("gui/icons/animated_gradient"));
 
-    TabTexture TAB_TOP = TabTexture.of(UITexture.fullImage(ModularUI.MOD_ID, "gui/tab/tabs_top", ColorType.DEFAULT), GuiAxis.Y, false, 28, 32, 4);
-    TabTexture TAB_BOTTOM = TabTexture.of(UITexture.fullImage(ModularUI.MOD_ID, "gui/tab/tabs_bottom", ColorType.DEFAULT), GuiAxis.Y, true, 28, 32, 4);
-    TabTexture TAB_LEFT = TabTexture.of(UITexture.fullImage(ModularUI.MOD_ID, "gui/tab/tabs_left", ColorType.DEFAULT), GuiAxis.X, false, 32, 28, 4);
-    TabTexture TAB_RIGHT = TabTexture.of(UITexture.fullImage(ModularUI.MOD_ID, "gui/tab/tabs_right", ColorType.DEFAULT), GuiAxis.X, true, 32, 28, 4);
+    TabTexture TAB_TOP = TabTexture.of(UITexture.builder()
+            .location(ModularUI.MOD_ID, "gui/tab/tabs_top")
+            .colorType(ColorType.DEFAULT)
+            .adaptable(4, 4, 4, 0)
+            .build(), GuiAxis.Y, false, 28, 32, 4);
+    TabTexture TAB_BOTTOM = TabTexture.of(UITexture.builder()
+            .location(ModularUI.MOD_ID, "gui/tab/tabs_bottom")
+            .colorType(ColorType.DEFAULT)
+            .adaptable(4, 0, 4, 4)
+            .build(), GuiAxis.Y, true, 28, 32, 4);
+    TabTexture TAB_LEFT = TabTexture.of(UITexture.builder()
+            .location(ModularUI.MOD_ID, "gui/tab/tabs_left")
+            .colorType(ColorType.DEFAULT)
+            .adaptable(4, 4, 0, 4)
+            .build(), GuiAxis.X, false, 32, 28, 4);
+    TabTexture TAB_RIGHT = TabTexture.of(UITexture.builder()
+            .location(ModularUI.MOD_ID, "gui/tab/tabs_right")
+            .colorType(ColorType.DEFAULT)
+            .adaptable(0, 4, 4, 4)
+            .build(), GuiAxis.X, true, 32, 28, 4);
 }

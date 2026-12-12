@@ -41,18 +41,16 @@ public class TabTexture {
             mi = texture.getSubArea(0.5f, 1 / 3f, 1, 2 / 3f);
             ei = texture.getSubArea(0.5f, 2 / 3f, 1, 1f);
         } else {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Invalid axis \"" + axis + "\" and positive \"" + positive + "\"!");
         }
         return new TabTexture(sa, ma, ea, si, mi, ei, width, height, textureInset, axis, positive);
     }
 
-    private final UITexture startActive;
-    private final UITexture active;
-    private final UITexture endActive;
+    /// `-1` - Starting texture, `0` - Middle texture, `1` - Ending texture
+    private final UITexture[] active;
 
-    private final UITexture startInactive;
-    private final UITexture inactive;
-    private final UITexture endInactive;
+    /// `-1` - Starting texture, `0` - Middle texture, `1` - Ending texture
+    private final UITexture[] inactive;
     @Getter
     private final int width, height;
     @Getter
@@ -65,12 +63,8 @@ public class TabTexture {
     public TabTexture(UITexture startActive, UITexture active, UITexture endActive, UITexture startInactive,
                       UITexture inactive, UITexture endInactive, int width, int height, int textureInset, GuiAxis axis,
                       boolean positive) {
-        this.startActive = startActive;
-        this.active = active;
-        this.endActive = endActive;
-        this.startInactive = startInactive;
-        this.inactive = inactive;
-        this.endInactive = endInactive;
+        this.active = new UITexture[] { startActive, active, endActive };
+        this.inactive = new UITexture[] { startInactive, inactive, endInactive };
         this.width = width;
         this.height = height;
         this.textureInset = textureInset;
@@ -79,24 +73,21 @@ public class TabTexture {
     }
 
     public UITexture getStart(boolean active) {
-        return active ? this.startActive : this.startInactive;
+        return get(-1, active);
     }
 
     public UITexture getMiddle(boolean active) {
-        return active ? this.active : this.inactive;
+        return get(0, active);
     }
 
     public UITexture getEnd(boolean active) {
-        return active ? this.endActive : this.endInactive;
+        return get(1, active);
     }
 
+    /// @param location clamped to -1, 0, or 1.
+    /// @return The corresponding `UITexture` based on `location`
     public UITexture get(int location, boolean active) {
-        if (location == 0) {
-            return getMiddle(active);
-        }
-        if (location < 0) {
-            return getStart(active);
-        }
-        return getEnd(active);
+        int index = Integer.signum(location);
+        return active ? this.active[index] : this.inactive[index];
     }
 }
