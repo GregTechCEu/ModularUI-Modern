@@ -12,7 +12,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 
 import com.google.common.collect.AbstractIterator;
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
@@ -58,16 +57,16 @@ public class ArraySchema implements ISchema {
         return new ArraySchema(blocks);
     }
 
-    public static ArraySchema of(Level level, Vec3 center, Vec3 p1, Vec3 p2) {
-        int x0 = (int) Math.min(p1.x, p2.x) - 1;
-        int y0 = (int) Math.min(p1.y, p2.y) - 1;
-        int z0 = (int) Math.min(p1.z, p2.z) - 1;
+    public static ArraySchema of(Level level, BlockPos p1, BlockPos p2) {
+        int x0 = Math.min(p1.getX(), p2.getX());
+        int y0 = Math.min(p1.getY(), p2.getY());
+        int z0 = Math.min(p1.getZ(), p2.getZ());
 
-        int x1 = (int) Math.max(p1.x, p2.x);
-        int y1 = (int) Math.max(p1.y, p2.y);
-        int z1 = (int) Math.max(p1.z, p2.z);
+        int x1 = Math.max(p1.getX(), p2.getX());
+        int y1 = Math.max(p1.getY(), p2.getY());
+        int z1 = Math.max(p1.getZ(), p2.getZ());
 
-        BlockState[][][] blocks = new BlockState[x1 - x0][y1 - y0][z1 - z0];
+        BlockState[][][] blocks = new BlockState[x1 - x0 + 1][y1 - y0 + 1][z1 - z0 + 1];
         for (BlockPos pos : BlockPos.betweenClosed(x0, y0, z0, x1, y1, z1)) {
             blocks[pos.getX() - x0][pos.getY() - y0][pos.getZ() - z0] = level.getBlockState(pos);
         }
