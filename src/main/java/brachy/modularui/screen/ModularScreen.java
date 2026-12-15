@@ -366,7 +366,7 @@ public class ModularScreen implements Renderable {
         }
         this.context.setGraphics(graphics);
         this.context.updateState(mouseX, mouseY, partialTick);
-        Lighting.setupForFlatItems();
+        Lighting.setupFor3DItems();
 
         this.context.pushViewport(null, this.context.getScreenArea());
         for (ModularPanel<?> panel : this.panelManager.getReverseOpenPanels()) {
@@ -393,7 +393,7 @@ public class ModularScreen implements Renderable {
      */
     public void drawForeground(GuiGraphics graphics) {
         this.context.setGraphics(graphics);
-        Lighting.setupForFlatItems();
+        Lighting.setupFor3DItems();
         RenderSystem.disableDepthTest();
 
         this.context.pushViewport(null, this.context.getScreenArea());
