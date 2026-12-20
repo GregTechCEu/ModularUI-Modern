@@ -15,7 +15,7 @@ import brachy.modularui.widget.sizer.Area;
  * {@link IResizeable#setMarginPaddingApplied(boolean)}
  * or one of its variants needs to be called to.
  */
-public interface ILayoutWidget extends INotifyEnabled {
+public interface ILayoutWidget extends INotifyEnabled, IWidget {
 
     /**
      * Called after the children tried to calculate their size.
@@ -50,7 +50,6 @@ public interface ILayoutWidget extends INotifyEnabled {
 
     @Override
     default void onChildChangeEnabled(IWidget child, boolean enabled) {
-        layoutWidgets();
-        postLayoutWidgets();
+        scheduleResize();
     }
 }
