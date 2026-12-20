@@ -71,7 +71,7 @@ public class PanelSyncManager implements ISyncRegistrar<PanelSyncManager> {
                 (s, syncHandler) -> this.modularSyncManager.getMainPSM().registerPanelSyncHandler(s, syncHandler));
     }
 
-    private void registerPanelSyncHandler(String name, PanelSyncHandler syncHandler) {
+    private void registerPanelSyncHandler(String name, SyncHandler<?> syncHandler) {
         // only called on main psm
         SyncHandler<?> currentSh = this.syncHandlers.get(name);
         if (currentSh != null && currentSh != syncHandler) {
