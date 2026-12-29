@@ -459,7 +459,6 @@ public class ClientScreenHandler {
         RenderSystem.disableDepthTest();
         drawVanillaElements(graphics, mcScreen, mouseX, mouseY, partialTicks);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        Lighting.setupForFlatItems();
         muiScreen.drawForeground(graphics);
         RenderSystem.enableDepthTest();
         Lighting.setupFor3DItems();
@@ -485,7 +484,6 @@ public class ClientScreenHandler {
         drawVanillaElements(graphics, mcScreen, mouseX, mouseY, partialTicks);
         acc.setHoveredSlot(null);
         graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-        Lighting.setupForFlatItems();
         // acc.invokeRenderLabels(graphics, mouseX, mouseY);
 
         acc.setHoveredSlot(null);

@@ -32,7 +32,6 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.serialization.Codec;
 import lombok.Getter;
@@ -201,7 +200,6 @@ public class RichTooltip implements IRichTextBuilder<RichTooltip> {
 
         Rectangle area = determineTooltipArea(copy, context, renderer, screenWidth, screenHeight, mouseX, mouseY);
 
-        Lighting.setupForFlatItems();
         RenderSystem.disableDepthTest();
         RenderSystem.disableBlend();
 

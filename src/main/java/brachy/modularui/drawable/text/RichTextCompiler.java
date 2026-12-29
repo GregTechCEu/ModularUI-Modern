@@ -107,8 +107,8 @@ public class RichTextCompiler {
         newLine();
     }
 
-    private boolean iterateFormatted(String content, int skip, Style style) {
-        return FontRenderHelper.iterateFormatted(content, skip, style, Style.EMPTY, this.lineBreakFinder,
+    private boolean iterateFormatted(String content, int skip, Style current, Style reset) {
+        return FontRenderHelper.iterateFormatted(content, skip, current, reset, this.lineBreakFinder,
                 this.lineBreakFinder);
     }
 
@@ -116,7 +116,7 @@ public class RichTextCompiler {
         component.visit((style, content) -> {
             Style subStyle = style;
             int skip = 0;
-            while (this.lineBreakFinder.reset(subStyle) && !iterateFormatted(content, skip, subStyle)) {
+            while (this.lineBreakFinder.reset(subStyle) && !iterateFormatted(content, skip, subStyle, style)) {
                 if (this.lineBreakFinder.nextChar == 0 && this.x > 0) {
                     // no char fits on this line -> new line and retry
                     newLine();
