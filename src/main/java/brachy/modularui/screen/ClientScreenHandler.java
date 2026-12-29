@@ -253,7 +253,6 @@ public class ClientScreenHandler {
 
     @SubscribeEvent
     public static void onRenderTickPre(RenderFrameEvent.Pre event) {
-        GL11.glEnable(GL11.GL_STENCIL_TEST);
         Stencil.reset();
     }
 
