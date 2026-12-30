@@ -158,6 +158,14 @@ public class ModularPanel<W extends ModularPanel<W>> extends ParentWidget<W> imp
         if (!isOpen() || (!getContext().getUIType().isScreen && isMainPanel())) return;
         closeSubPanels();
         if (isMainPanel()) {
+            // if this is the main panel, close all other panels first
+            for (ModularPanel<?> panel : getScreen().getPanelManager().getOpenPanels()) {
+                if (!panel.isMainPanel()) {
+                    // close immediately
+                    // may need some changes if nea gets ported
+                    this.screen.getPanelManager().closePanel(panel);
+                }
+            }
             // close screen and let NEA handle animation // TODO: since nea is not yet ported, it will just close the
             // screen
             MCHelper.popScreen(getScreen().isOpenParentOnClose(), getContext().getParent());
@@ -168,14 +176,6 @@ public class ModularPanel<W extends ModularPanel<W>> extends ParentWidget<W> imp
             return;
         }
         if (!isOpening() && !isClosing()) {
-            if (isMainPanel()) {
-                // if this is the main panel, start closing animation for all panels
-                for (ModularPanel<?> panel : getScreen().getPanelManager().getOpenPanels()) {
-                    if (!panel.isMainPanel()) {
-                        panel.closeIfOpen();
-                    }
-                }
-            }
             getAnimator().onFinish(() -> {
                 if (this.screen != null) {
                     // can happen when multiple panels close at once and animation is enabled, but NEA is currently not
